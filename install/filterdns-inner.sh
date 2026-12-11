@@ -315,7 +315,11 @@ chmod 0600 "$ADMIN_TXT"
 msg_info "Datenbank-Migrationen (alembic upgrade head)"
 # Nur DATABASE_URL exportieren statt die ganze Env-Datei zu sourcen
 # (die JSON-Liste beim Upstream würde Bash-Sourcing brechen).
-DATABASE_URL="$(env_get DATABASE_URL "$ENV_FILE")" "$APP_DIR/.venv/bin/alembic" upgrade head >/dev/null
+# Wichtig: SQLAlchemy >= 2.1 (frische Auflösung ohne poetry.lock) nutzt als
+# Default-Treiber das psycopg-v3-Modul, das upstream nicht installiert ist –
+# Alembic deshalb explizit mit dem vorhandenen psycopg2-Treiber fahren.
+ALEMBIC_DB_URL="$(env_get DATABASE_URL "$ENV_FILE" | sed 's|^postgresql://|postgresql+psycopg2://|')"
+DATABASE_URL="${ALEMBIC_DB_URL}" "$APP_DIR/.venv/bin/alembic" upgrade head >/dev/null
 msg_ok "Migrationen durch"
 
 # ── Update-Skript im Container ──────────────────────────────────────────────
