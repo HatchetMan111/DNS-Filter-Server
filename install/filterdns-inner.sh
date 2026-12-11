@@ -23,6 +23,10 @@ IN_UPSTREAM="${FILTERDNS_UPSTREAM_DNS:-}"
 IN_ADMIN_PASSWORD="${FILTERDNS_ADMIN_PASSWORD:-}"
 IN_PUBLIC_URL="${FILTERDNS_PUBLIC_URL:-}"
 
+# pct exec liefert ein PATH ohne /usr/local/bin – Node liegt dort per
+# Symlink, also voranstellen (Live-Lauf CT 112: "node: command not found").
+export PATH="/usr/local/bin:$PATH"
+
 msg_info() { echo -e " \033[34mℹ\033[0m $*"; }
 msg_ok()   { echo -e " \033[32m✓\033[0m $*"; }
 msg_warn() { echo -e " \033[33m⚠\033[0m $*"; }
@@ -149,6 +153,8 @@ install_node20() {
   ln -sf "$dest/bin/npm" /usr/local/bin/npm
   ln -sf "$dest/bin/npx" /usr/local/bin/npx
   ln -sf "$dest/bin/corepack" /usr/local/bin/corepack 2>/dev/null || true
+  hash -r 2>/dev/null || true
+  "$dest/bin/node" --version >/dev/null 2>&1 || die "Node-Binary nach Installation nicht ausführbar: $dest/bin/node"
 }
 if command -v node >/dev/null 2>&1; then
   NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)"
