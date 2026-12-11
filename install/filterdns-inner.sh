@@ -37,6 +37,15 @@ on_error() {
 trap 'on_error $? $LINENO' ERR
 
 [ "$EUID" -eq 0 ] || die "Inner-Skript muss als root laufen"
+
+# Fallback: Tarball vom Host noch nicht entpackt (äußeres Skript entpackt
+# normalerweise selbst) → hier nachholen, statt mit fehlenden Quellen abzubrechen.
+if [ ! -f "$SRC_DIR/filterdns/__main__.py" ] && [ -f /root/filterdns-src.tar.gz ]; then
+  msg_info "Entpacke Quell-Tarball nach $SRC_DIR"
+  mkdir -p "$SRC_DIR"
+  tar -xzf /root/filterdns-src.tar.gz -C "$SRC_DIR"
+fi
+
 [ -f "$SRC_DIR/filterdns/__main__.py" ] || die "Upstream-Quellen fehlen in $SRC_DIR – äußeres Skript erneut ausführen"
 [ -f "$SRC_DIR/web/package.json" ] || die "Upstream-web/ fehlt in $SRC_DIR"
 

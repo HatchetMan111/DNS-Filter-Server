@@ -123,6 +123,7 @@ grep -q "^pct create 999" "$MOCK_LOG"                         || fail "pct creat
 grep -q "debian-12-standard" "$MOCK_LOG"                      || fail "kein Debian-12-Template gewählt"
 grep -q "push .*filterdns-inner.sh\|push .*inner.sh" "$MOCK_LOG" || fail "Inner-Skript nicht gepusht"
 grep -q "filterdns-src.tar.gz" "$MOCK_LOG"                    || fail "Upstream-Tarball nicht gepusht"
+grep -q "tar -xzf /root/filterdns-src.tar.gz -C /root/filterdns-src" "$MOCK_LOG" || fail "Quell-Tarball wird nicht im CT entpackt"
 grep -q "Web-UI antwortet (HTTP 200" "$WORK/outer.log"        || fail "Health-Verifikation fehlt"
 grep -q "ohne poetry.lock" "$WORK/outer.log"                  || fail "Warnung zum fehlenden poetry.lock fehlt"
 grep -q "FILTERDNS-INNER-VERSION" "$REPO_DIR/install/filterdns-inner.sh" || fail "Versions-Marker fehlt"

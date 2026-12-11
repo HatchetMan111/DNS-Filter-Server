@@ -388,6 +388,8 @@ do_install() {
   tar -czf "$app_tar" -C "$work" "${tar_items[@]}" \
     || die "App-Tarball fehlgeschlagen"
   pct push "$ctid" "$app_tar" /root/filterdns-src.tar.gz --perms 0644 >/dev/null
+  pct exec "$ctid" -- mkdir -p /root/filterdns-src >/dev/null
+  pct exec "$ctid" -- tar -xzf /root/filterdns-src.tar.gz -C /root/filterdns-src >/dev/null
   pct push "$ctid" "$stage/inner.sh" /root/filterdns-inner.sh --perms 0700 >/dev/null
 
   if [ -n "$TLS_CERT" ]; then
