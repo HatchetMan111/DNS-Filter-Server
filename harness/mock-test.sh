@@ -89,7 +89,7 @@ case "$url" in
     : > "$fix/filterdns-main/alembic.ini"
     : > "$fix/filterdns-main/blocklists.yaml"
     : > "$fix/filterdns-main/pyproject.toml"
-    : > "$fix/filterdns-main/poetry.lock"
+    # Bewusst KEIN poetry.lock – wie upstream (per .gitignore ausgeschlossen)
     tar -czf "$out" -C "$fix" filterdns-main
     rm -rf "$fix" ;;
   *) echo "wget-stub: unbekannte URL $url" >&2; exit 1 ;;
@@ -124,6 +124,7 @@ grep -q "debian-12-standard" "$MOCK_LOG"                      || fail "kein Debi
 grep -q "push .*filterdns-inner.sh\|push .*inner.sh" "$MOCK_LOG" || fail "Inner-Skript nicht gepusht"
 grep -q "filterdns-src.tar.gz" "$MOCK_LOG"                    || fail "Upstream-Tarball nicht gepusht"
 grep -q "Web-UI antwortet (HTTP 200" "$WORK/outer.log"        || fail "Health-Verifikation fehlt"
+grep -q "ohne poetry.lock" "$WORK/outer.log"                  || fail "Warnung zum fehlenden poetry.lock fehlt"
 grep -q "FILTERDNS-INNER-VERSION" "$REPO_DIR/install/filterdns-inner.sh" || fail "Versions-Marker fehlt"
 
 echo "✓ Mock-Test bestanden"

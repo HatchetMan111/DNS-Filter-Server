@@ -339,8 +339,7 @@ do_install() {
 
   if [ "$MODE" = "update" ]; then
     msg_info "Aktualisiere Container $ctid"
-    pct exec "$ctid" -- pct 2>/dev/null >/dev/null || true
-    pct status "$ctid" >/dev/null 2>&1 || pct start "$ctid" >/dev/null 2>&1 || true
+    [ "$(pct status "$ctid" 2>/dev/null | awk '{print $2}')" = "running" ] || pct start "$ctid" >/dev/null 2>&1 || true
   else
     msg_info "Erstelle Container $ctid (Storage: $storage, Template: $template)"
     # Nativ statt Docker → keine nesting/keyctl-Features nötig.
@@ -377,7 +376,16 @@ do_install() {
 
   msg_info "Übertrage Dateien in Container $ctid"
   local app_tar="$stage/app.tar.gz"
-  tar -czf "$app_tar" -C "$work" filterdns web alembic alembic.ini blocklists.yaml pyproject.toml poetry.lock \
+  # poetry.lock ist upstream per .gitignore ausgeschlossen und fehlt im
+  # Tarball → nur mitpacken, wenn vorhanden. Ohne Lock löst Poetry die
+  # Abhängigkeiten im Inner-Skript frisch auf (lokal verifiziert).
+  local -a tar_items=(filterdns web alembic alembic.ini blocklists.yaml pyproject.toml)
+  if [ -f "$work/poetry.lock" ]; then
+    tar_items+=(poetry.lock)
+  else
+    msg_warn "Upstream ohne poetry.lock (per .gitignore ausgeschlossen) – Abhängigkeiten werden frisch aufgelöst"
+  fi
+  tar -czf "$app_tar" -C "$work" "${tar_items[@]}" \
     || die "App-Tarball fehlgeschlagen"
   pct push "$ctid" "$app_tar" /root/filterdns-src.tar.gz --perms 0644 >/dev/null
   pct push "$ctid" "$stage/inner.sh" /root/filterdns-inner.sh --perms 0700 >/dev/null

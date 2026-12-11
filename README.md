@@ -77,6 +77,12 @@ bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DNS-Filte
 
 ### Bekannte Upstream-Bugs (werden vom Installer abgefangen)
 
+- **`poetry.lock` fehlt im Repo** (ebenfalls per `.gitignore` ausgeschlossen,
+  im Live-Lauf gefunden): Der Installer packt es nur mit, wenn vorhanden,
+  und Poetry löst die Abhängigkeiten sonst frisch auf (`pyproject.toml`-Ranges).
+  Versionen können daher vom Upstream-Stand abweichen. Sobald Upstream ein
+  Lockfile committed, greift automatisch wieder die gepinnte Variante.
+
 - **Upstream-DNS-Format:** Die Upstream-Compose setzt
   `FILTERDNS_UPSTREAM_DNS=1.1.1.1,8.8.8.8` (Komma) – damit **crasht** die App
   beim Start (pydantic-settings erwartet JSON-Listenformat, lokal verifiziert).
